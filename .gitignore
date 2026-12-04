@@ -35,10 +35,10 @@ dist-ssr
 *.sln
 *.sw?
 ARCHITECTURE.png
-learnings.md
+#learnings.md
 ideas.txt
 image.png
-image-*/*.png
+learnings/image-*/*.png
 
 backend/capture_log/
 backend_go/capture_log/
