@@ -86,3 +86,31 @@ Always enable RLS
 Use where clause for user credential based view separation instead of dynamic demand based views
 on every run
 Parameterized query using $ or %s resolves SQLi but never pass raw strings or create query using a string like using fmt.Sprintf or {} as they can still create vulnerabilities to SQLi
+
+
+TO DO
+
+Add code to notebook to rename the cleaned images
+
+Learn locust and create simple test
+
+Redeploy backend to railway and test connectivity
+
+Redeploy frontend and test connectivity
+
+Configure locust test and save metrics
+
+Delete Railway service
+
+Learn sqlc connection pooling and change that
+
+Learn sqlc.narg and add those
+
+Learn goose and add it to current state
+
+Learn grpc 
+
+Learn docker and nginx
+
+Learn AWS: ALB, EC2, nginx
+
