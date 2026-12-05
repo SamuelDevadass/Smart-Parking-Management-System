@@ -114,3 +114,5 @@ Learn docker and nginx
 
 Learn AWS: ALB, EC2, nginx
 
+Every Session must clear the pixels in the frontend so a blank screen appears
+
