@@ -39,6 +39,7 @@ ARCHITECTURE.png
 ideas.txt
 image.png
 learnings/image-*/*.png
+API_FLOW.png
 
 backend/capture_log/
 backend_go/capture_log/
