@@ -28,6 +28,7 @@ class FullLifecycleParkingUser(HttpUser):
         fixed_centre = 4
         fixed_wing = "Kumar Pacific Mall Parking Centre Wing 1"
         fixed_spot_id = "KP-01-1"
+        fixed_floor = "B1"
         dummy_plate = "MH-12-UY-0916"
 
         # 1. Start Detection Session
@@ -54,7 +55,7 @@ class FullLifecycleParkingUser(HttpUser):
         self.client.post("/api/detection/stop", name="/api/detection/stop")
 
         # 5. Fetch Vehicle (Fixed path parameter)
-        with self.client.get(f"/api/vehicles/{dummy_plate}", name="/api/vehicles/{id}", catch_response=True) as res:
+        with self.client.get(f"/api/vehicles/{dummy_plate}", name="/api/vehicles/{id}", catch_response=True, timeout=10.0) as res:
             if res.status_code != 200:
                 res.failure("Failed to fetch vehicle")
                 return
@@ -64,6 +65,7 @@ class FullLifecycleParkingUser(HttpUser):
             "license_plate": dummy_plate,
             "centre_id": fixed_centre,
             "wing": fixed_wing,
+            "floor":fixed_floor,
             "spot_number": fixed_spot_id,
             "folder_path": self.image_folder
         }, name="/api/entries")
