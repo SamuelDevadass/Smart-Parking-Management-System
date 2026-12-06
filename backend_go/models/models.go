@@ -167,6 +167,7 @@ type StartDetectionResponse struct {
 	}
 }
 
+// -----------------Detection:detection-status------------------
 type DetectionStatusResponse struct {
 	Body struct {
 		Status       string `json:"status"`
