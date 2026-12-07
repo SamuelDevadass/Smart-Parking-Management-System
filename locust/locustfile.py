@@ -43,16 +43,16 @@ class FullLifecycleParkingUser(HttpUser):
         filename, img_bytes = self.image_dataset[self.current_index]
         headers = {"Content-Type": "image/jpeg"}
 
-        with self.client.post("/api/detection/frame", data=img_bytes, headers=headers, name="/api/detection/frame", catch_response=True) as res:
+        with self.client.post("/api/detection/frame", data=img_bytes, headers=headers, name="/api/detection/frame", catch_response=True, timeout=1.0) as res:
             if res.status_code != 200:
                 res.failure(f"Failed at process frame: {res.status_code} - {res.text}")
                 return
 
         # 3. Get Detection Status
-        self.client.get("/api/detection/status", name="/api/detection/status")
+        self.client.get("/api/detection/status", name="/api/detection/status", timeout=1.0)
 
         # 4. Stop Detection
-        self.client.post("/api/detection/stop", name="/api/detection/stop")
+        self.client.post("/api/detection/stop", name="/api/detection/stop", timeout=3.0)
 
         # 5. Fetch Vehicle (Fixed path parameter)
         with self.client.get(f"/api/vehicles/{dummy_plate}", name="/api/vehicles/{id}", catch_response=True, timeout=10.0) as res:
@@ -68,13 +68,13 @@ class FullLifecycleParkingUser(HttpUser):
             "floor":fixed_floor,
             "spot_number": fixed_spot_id,
             "folder_path": self.image_folder
-        }, name="/api/entries")
+        }, name="/api/entries", timeout=3.0)
 
         # 7. Mark Exit (Fixed json key to 'license_plate')
-        self.client.put("/api/exits", json={"license_plate": dummy_plate}, name="/api/exits")
+        self.client.put("/api/exits", json={"license_plate": dummy_plate}, name="/api/exits", timeout=3.0)
 
         # 8. Get Latest Bill
-        self.client.get(f"/api/bills/{dummy_plate}/latest", name="/api/bills/{id}/latest")
+        self.client.get(f"/api/bills/{dummy_plate}/latest", name="/api/bills/{id}/latest", timeout=1.0)
 
         # Advance sequence pointer
         self.current_index = (self.current_index + 1) % len(self.image_dataset)
