@@ -88,31 +88,25 @@ on every run
 Parameterized query using $ or %s resolves SQLi but never pass raw strings or create query using a string like using fmt.Sprintf or {} as they can still create vulnerabilities to SQLi
 
 
-TO DO
+# LOCUST & LOAD TESTING
 
-Add code to notebook to rename the cleaned images
+i. LoadTestShape Tick automatically increments users at the given rate at intervals
 
-Learn locust and create simple test
+ii. Port 5432 is for single session mode , port 6543 is for pooling mode
 
-Redeploy backend to railway and test connectivity
+***Port 5432 (Direct Session Mode):***
 
-Redeploy frontend and test connectivity
+When your FastAPI backend connects on port 5432, it opens a 1-to-1 dedicated connection to a PostgreSQL server process. That connection is locked to your client for the entire duration of the session, even while the client is just sitting idle or doing application-level work.
 
-Configure locust test and save metrics
+**Why it causes concurrency errors:** Managed databases like Supabase have a strict hard ceiling on total allowed connections (max_connections, often around 60–100 on standard tiers). When 50+ virtual users hit your API concurrently, your backend opens dozens of simultaneous persistent connections, instantly saturates the database's connection pool, and triggers too many clients already or connection timeouts, causing fetches to fail.
 
-Delete Railway service
+***Port 6543 (Transaction / Supavisor Pooling Mode):***
 
-Learn sqlc connection pooling and change that
+Port 6543 routes traffic through Supavisor, Supabase's connection pooler. Instead of dedicating a permanent database process to every client, the pooler maintains a small, reusable pool of actual database connections and shares them per transaction.
 
-Learn sqlc.narg and add those
+**Why it eases concurrency:** When a user requests vehicle data, the pooler borrows an open database connection, runs the query instantly, and immediately returns that connection to the pool to serve someone else. This allows hundreds of concurrent application clients to multiplex cleanly over a tiny fraction of database connections without hitting the max_connections wall.
 
-Learn goose and add it to current state
+iii. Requests must be queued to maintain concurrency hence queue managers in phase 3 will be important and be the actual solution to scaling to thousands of users concurrently
 
-Learn grpc 
-
-Learn docker and nginx
-
-Learn AWS: ALB, EC2, nginx
-
-Every Session must clear the pixels in the frontend so a blank screen appears
+**Why it scales:** It decouples ingress traffic from processing capacity. Even if 1,000 cars hit the gate simultaneously during a mall rush, the API layer never chokes; it safely buffers them in Redis, turning a chaotic traffic spike into an orderly, sequential processing queue.
 
