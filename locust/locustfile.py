@@ -1,6 +1,6 @@
 import os
 import random
-from locust import HttpUser, task, between
+from locust import HttpUser, LoadTestShape, task, between
 
 class FullLifecycleParkingUser(HttpUser):
     host = "http://127.0.0.1:8000"
@@ -78,3 +78,26 @@ class FullLifecycleParkingUser(HttpUser):
 
         # Advance sequence pointer
         self.current_index = (self.current_index + 1) % len(self.image_dataset)
+
+class MallTrafficShape(LoadTestShape):
+    """
+    Stages:
+    1. First 60s: 5 users (Quiet morning)
+    2. Next 120s: Ramp up to 30 users (Lunch/Shopping rush)
+    3. Final 60s: Drop back to 5 users (Afternoon lull)
+    4. After 240s: Stop test automatically
+    """
+    stages = [
+        {"duration": 60, "users": 5, "spawn_rate": 1},
+        {"duration": 180, "users": 30, "spawn_rate": 2},
+        {"duration": 240, "users": 5, "spawn_rate": 2},
+    ]
+
+    def tick(self):
+        run_time = self.get_run_time()
+
+        for stage in self.stages:
+            if run_time < stage["duration"]:
+                return (stage["users"], stage["spawn_rate"])
+
+        return None  # Returning None cleanly stops the entire load test
