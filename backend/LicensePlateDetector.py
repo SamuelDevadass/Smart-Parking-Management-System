@@ -170,7 +170,108 @@ class LicensePlateDetection:
         cropped_ocr_input = binary[max(0, y-padding):y+h+padding, max(0, x-padding):x+w+padding]
         return cropped_ocr_input, drawn_image
 
+
+class Detector:
+    def __init__(self):
+        self.License_Plate_Detector = LicensePlateDetection()
+        self.active = False
+        self.latest_crop = None
+        self.latest_raw_frame = None
+        self.result = {"status": "idle", "license_plate": "", "folder_path": "",}
+
+    def start_session(self):
+        if self.active:
+            raise RuntimeError("A detection session is already active.")
+        detector = self.License_Plate_Detector
+        detector.startup_check()
+        self.latest_crop = None
+        self.latest_raw_frame = None
+        self.result = {"status": "running","license_plate": "","folder_path": detector.folder_path}
+        self.active = True
+        return {"ok": True, **self.result}
+
+    def decode_frame(self, image_bytes: bytes):
+        if not image_bytes:
+            raise ValueError("Received an empty image body.")
+        encoded_image = np.frombuffer(image_bytes, dtype=np.uint8)
+        frame = cv2.imdecode(encoded_image, cv2.IMREAD_COLOR)
+        if frame is None:
+            raise ValueError("Could not decode the JPEG frame.")
+        return frame
+
+    def process_frame(self, image_bytes: bytes):
+        """Process one frame synchronously using the existing YOLO model."""
+        if not self.active:
+            raise RuntimeError("Start a detection session first.")
+        frame = self.decode_frame(image_bytes)
+        detector = self.License_Plate_Detector
+        processed_frame, crop = detector.process_frame_using_yolo(frame)
+        # Retain the most recent input and qualifying crop for finalization.
+        self.latest_raw_frame = frame
+        if crop is not None and crop.size > 0:
+            self.latest_crop = crop
+        else:
+            self.latest_crop = processed_frame
+        return {"ok": True}
+
+    def get_frame_bytes(self):
+        """Return the latest annotated frame for the video endpoint."""
+        detector = self.License_Plate_Detector
+        with detector.frame_lock:
+            frame = detector.latest_frame
+            if frame is None:
+                return None
+            success, buffer = cv2.imencode(".jpg", frame)
+        return buffer.tobytes() if success else None
+
+    def stop_session(self):
+        """Save the final capture and run OCR once."""
+        if not self.active:
+            raise RuntimeError("There is no active detection session.")
+        detector = self.License_Plate_Detector
+        folder = detector.folder_path
+
+        try:
+            if self.latest_raw_frame is None:
+                raise RuntimeError("No frames were received.")
+            # Save the final frame with YOLO annotations.
+            final_frame, final_crop = detector.process_frame_using_yolo(self.latest_raw_frame)
+            captured_path = os.path.join(folder, "Captured_Image.jpg")
+            cv2.imwrite(captured_path, final_frame)
+            #detector.display_image(image_name = "Captured_Image.jpg", title = "LIVE CAPTURED IMAGE")
+
+            # Prefer the most recent crop from the processed frames.
+            crop = self.latest_crop if self.latest_crop is not None else final_crop
+            if crop is not None and crop.size > 0:
+                crop_path = os.path.join(folder, "Car_Crop_Capture.jpg")
+                cv2.imwrite(crop_path, crop)
+                #detector.display_image(image_name = "Car_Crop_Capture.jpg", title = "CROPPED CAR CAPTURE")
+                text, detected = detector.perform_ocr(crop_image_name="Car_Crop_Capture.jpg", captured_image_name = "Captured_Image.jpg")
+            else:
+                # Preserve your existing preprocessing/OCR fallback.
+                final_name, final_result = detector.image_processing_pipeline(image_name="Captured_Image.jpg")
+                #detector.display_image(image_name = "Car_Crop_Capture.jpg", title = "CROPPED CAR CAPTURE")
+                text, detected = detector.perform_ocr(crop_image_name="Car_Crop_Capture.jpg", captured_image_name = "Captured_Image.jpg", image_array=final_result)
+
+            self.result = {"status": "done", 
+                "license_plate": (text or "").strip() if detected else "", "folder_path": folder}
+            return {"ok": True, **self.result}
+        except Exception:
+            self.result["status"] = "error"
+            raise
+        finally:
+            self.active = False
+
+    def get_status(self):
+        return dict(self.result)
+
+if __name__ == "__main__":
+    app = Detector()
+    text, app.License_Plate_Detector.folder_path = app.start_session()
+
+
 # ---------------DEPRECATED FUNCTIONS----------------------------------------------------    
+    # class LicensePlateDetection
     # def __init__(self):
     #     """GLOBAL INITIALIZATIONS"""
     #     self.rapid_ocr_engine = RapidOCR()
@@ -362,101 +463,3 @@ class LicensePlateDetection:
     #             detected = False
     #     return text, detected
 #-----------------------------------------------------------------------------------------------
-
-class Detector:
-    def __init__(self):
-        self.License_Plate_Detector = LicensePlateDetection()
-        self.active = False
-        self.latest_crop = None
-        self.latest_raw_frame = None
-        self.result = {"status": "idle", "license_plate": "", "folder_path": "",}
-
-    def start_session(self):
-        if self.active:
-            raise RuntimeError("A detection session is already active.")
-        detector = self.License_Plate_Detector
-        detector.startup_check()
-        self.latest_crop = None
-        self.latest_raw_frame = None
-        self.result = {"status": "running","license_plate": "","folder_path": detector.folder_path}
-        self.active = True
-        return {"ok": True, **self.result}
-
-    def decode_frame(self, image_bytes: bytes):
-        if not image_bytes:
-            raise ValueError("Received an empty image body.")
-        encoded_image = np.frombuffer(image_bytes, dtype=np.uint8)
-        frame = cv2.imdecode(encoded_image, cv2.IMREAD_COLOR)
-        if frame is None:
-            raise ValueError("Could not decode the JPEG frame.")
-        return frame
-
-    def process_frame(self, image_bytes: bytes):
-        """Process one frame synchronously using the existing YOLO model."""
-        if not self.active:
-            raise RuntimeError("Start a detection session first.")
-        frame = self.decode_frame(image_bytes)
-        detector = self.License_Plate_Detector
-        processed_frame, crop = detector.process_frame_using_yolo(frame)
-        # Retain the most recent input and qualifying crop for finalization.
-        self.latest_raw_frame = frame
-        if crop is not None and crop.size > 0:
-            self.latest_crop = crop
-        else:
-            self.latest_crop = processed_frame
-        return {"ok": True}
-
-    def get_frame_bytes(self):
-        """Return the latest annotated frame for the video endpoint."""
-        detector = self.License_Plate_Detector
-        with detector.frame_lock:
-            frame = detector.latest_frame
-            if frame is None:
-                return None
-            success, buffer = cv2.imencode(".jpg", frame)
-        return buffer.tobytes() if success else None
-
-    def stop_session(self):
-        """Save the final capture and run OCR once."""
-        if not self.active:
-            raise RuntimeError("There is no active detection session.")
-        detector = self.License_Plate_Detector
-        folder = detector.folder_path
-
-        try:
-            if self.latest_raw_frame is None:
-                raise RuntimeError("No frames were received.")
-            # Save the final frame with YOLO annotations.
-            final_frame, final_crop = detector.process_frame_using_yolo(self.latest_raw_frame)
-            captured_path = os.path.join(folder, "Captured_Image.jpg")
-            cv2.imwrite(captured_path, final_frame)
-            #detector.display_image(image_name = "Captured_Image.jpg", title = "LIVE CAPTURED IMAGE")
-
-            # Prefer the most recent crop from the processed frames.
-            crop = self.latest_crop if self.latest_crop is not None else final_crop
-            if crop is not None and crop.size > 0:
-                crop_path = os.path.join(folder, "Car_Crop_Capture.jpg")
-                cv2.imwrite(crop_path, crop)
-                #detector.display_image(image_name = "Car_Crop_Capture.jpg", title = "CROPPED CAR CAPTURE")
-                text, detected = detector.perform_ocr(crop_image_name="Car_Crop_Capture.jpg", captured_image_name = "Captured_Image.jpg")
-            else:
-                # Preserve your existing preprocessing/OCR fallback.
-                final_name, final_result = detector.image_processing_pipeline(image_name="Captured_Image.jpg")
-                #detector.display_image(image_name = "Car_Crop_Capture.jpg", title = "CROPPED CAR CAPTURE")
-                text, detected = detector.perform_ocr(crop_image_name="Car_Crop_Capture.jpg", captured_image_name = "Captured_Image.jpg", image_array=final_result)
-
-            self.result = {"status": "done", 
-                "license_plate": (text or "").strip() if detected else "", "folder_path": folder}
-            return {"ok": True, **self.result}
-        except Exception:
-            self.result["status"] = "error"
-            raise
-        finally:
-            self.active = False
-
-    def get_status(self):
-        return dict(self.result)
-
-if __name__ == "__main__":
-    app = Detector()
-    text, app.License_Plate_Detector.folder_path = app.start_session()
