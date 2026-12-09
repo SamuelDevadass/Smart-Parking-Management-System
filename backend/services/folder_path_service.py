@@ -39,14 +39,22 @@ def create_folder_path(license_number: str, action_subfolder: str, blob_folder) 
             output_file = f"{vehicle_time}/{action_subfolder}/{filename}"
         elif action_subfolder == "Exit" and blob_folder is not None:
             output_file = f"{blob_folder}/{action_subfolder}/{filename}"
-        with open(local_file, "rb") as f:
-            supabase.storage.from_(bucket_name).upload(path=output_file,file=f,
-            file_options={"cache-control": "3600", "upsert": "false", 
-                                "content-type": "image/jpeg",},)
+        
+        #Both entry and exit were scanned
+        if os.path.exists(folder_path_raw):
+            with open(local_file, "rb") as f:
+                supabase.storage.from_(bucket_name).upload(path=output_file,file=f,
+                file_options={"cache-control": "3600", "upsert": "false", 
+                                        "content-type": "image/jpeg",},)
+        #Only Entry was scanned
+        else:
+            entry_file = f"{vehicle_time}/Entry/{filename}"
+            supabase.storage.from_(bucket_name).copy(entry_file,output_file)
+
 
     print("Upload succeeded")
     # Delete on exit or delete both entry and exit
-    if action_subfolder == "Exit" or os.path.exists(folder_path_raw):
+    if os.path.exists(folder_path_raw):
         shutil.rmtree(folder_path_raw)
     direct_path = os.getenv("SUPABASE_WEB_VIEW_PREFIX")+vehicle_time
     return direct_path
