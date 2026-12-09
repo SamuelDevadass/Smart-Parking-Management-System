@@ -237,14 +237,14 @@ class Detector:
             # Save the final frame with YOLO annotations.
             final_frame, final_crop = detector.process_frame_using_yolo(self.latest_raw_frame)
             captured_path = os.path.join(folder, "Captured_Image.jpg")
-            cv2.imwrite(captured_path, final_frame)
+            cv2.imwrite(captured_path, final_frame,[cv2.IMWRITE_JPEG_QUALITY, 85])
             #detector.display_image(image_name = "Captured_Image.jpg", title = "LIVE CAPTURED IMAGE")
 
             # Prefer the most recent crop from the processed frames.
             crop = self.latest_crop if self.latest_crop is not None else final_crop
             if crop is not None and crop.size > 0:
                 crop_path = os.path.join(folder, "Car_Crop_Capture.jpg")
-                cv2.imwrite(crop_path, crop)
+                cv2.imwrite(crop_path, crop,[cv2.IMWRITE_JPEG_QUALITY, 85])
                 #detector.display_image(image_name = "Car_Crop_Capture.jpg", title = "CROPPED CAR CAPTURE")
                 text, detected = detector.perform_ocr(crop_image_name="Car_Crop_Capture.jpg", captured_image_name = "Captured_Image.jpg")
             else:
