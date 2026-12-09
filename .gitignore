@@ -10,6 +10,7 @@ frame*.jpg
 __pycache__/
 backend/yolo26n.pt
 backend/yolo26n.onnx
+backend_go/main.exe
 
 # React ignores
 ## Logs
