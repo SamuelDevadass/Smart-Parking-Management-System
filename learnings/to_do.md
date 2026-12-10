@@ -1,14 +1,14 @@
 TO DO
 
-- [] Add code to notebook to rename the cleaned images
+- [x] Add code to notebook to rename the cleaned images
 
-- [] Learn locust and create simple test
+- [x] Learn locust and create simple test
 
 - [] Redeploy backend to railway and test connectivity
 
-- [] Redeploy frontend and test connectivity
+- [x] Redeploy frontend and test connectivity
 
-- [] Configure locust test and save metrics
+- [x] Configure locust test and save metrics
 
 - [] Delete Railway service
 

@@ -3,8 +3,8 @@ import threading
 from locust import HttpUser, LoadTestShape, task, between
 
 class FullLifecycleParkingUser(HttpUser):
-    host = "http://127.0.0.1:8000"
-    wait_time = between(20, 50)
+    host = "https://smart-parking-management-system-go-production.up.railway.app"
+    wait_time = between(1,3)
 
     # Class-level variables shared across user threads for thread-safe assignment
     _lock = threading.Lock()
@@ -94,11 +94,8 @@ class FullLifecycleParkingUser(HttpUser):
 
 class MallTrafficShape(LoadTestShape):
     stages = [
-        {"duration": 20, "users": 1, "spawn_rate": 1},
-        {"duration": 40, "users": 25, "spawn_rate": 1},        
-        {"duration": 60, "users": 50, "spawn_rate": 1},
-
-        
+        {"duration": 50,  "users": 50, "spawn_rate": 1},   # ramp to 50
+        {"duration": 290, "users": 50, "spawn_rate": 1},   # hold 50 for 4 min
     ]
 
     def tick(self):
