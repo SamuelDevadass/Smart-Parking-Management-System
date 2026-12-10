@@ -110,3 +110,46 @@ iii. Requests must be queued to maintain concurrency hence queue managers in pha
 
 **Why it scales:** It decouples ingress traffic from processing capacity. Even if 1,000 cars hit the gate simultaneously during a mall rush, the API layer never chokes; it safely buffers them in Redis, turning a chaotic traffic spike into an orderly, sequential processing queue.
 
+# RAILWAY LOCUST LOAD TEST
+
+**Deployment state**
+
+- Your project has two services: Smart-Parking-Management-System-Python (port 8000) and         Smart-Parking-Management-System-Go (port 8080). Both are deployed.
+The Python service returned 502 at first. You fixed it by switching to Railway's generated port.
+The Go service is the public API that Locust hits, and it proxies detection calls to the Python service.
+
+**Load test, phase 1**
+
+Your original script was a fair "50 users finish their work" test, but it was too short and light for a comparison. The ramp reached about 40 users by 60s, and users waited 20 to 50s between sessions.
+Fixes to the shape and wait: wait_time = between(1, 3), ramp to 50 over 50s, hold until 290s, then stop automatically.
+I over-rewrote your script and added early returns that stopped the pipeline. That was my mistake, and you asked only for the duration fix.
+The first run failed 100% with 409 Conflict on /api/detection/start.
+
+**Why it failed**
+
+The Python Detector has one global active flag. While a session is open, start returns 409.
+A session got stuck open. Likely trigger: a 502 or a 2s frame timeout made the script return before /stop. Every later start then got 409.
+Your local run passed because frames were fast and one user at a time never collided.
+The Python code isn't wrong. It is a single-session design, and that is the Phase 1 finding.
+
+
+**Final script fixes**
+
+A shared lock around start, frame, status and stop, with /stop in a finally, and the frame timeout raised to 30s.
+A test_start hook to clear a stuck session. Its line must use FullLifecycleParkingUser.host, because environment.host is None without --host.
+Restart the Python service before each run. The bill and entries timeouts (1s and 3s) may show failures that are only slowness.
+
+
+**Running and charts**
+
+It stops itself after about 290s. Press Ctrl+C once to stop it early.
+Use locust -f locustfile.py --headless --csv=phase1 --html=phase1_report.html. The HTML report has the charts. Overlay the three phases yourself with pandas and matplotlib from the CSVs.
+Running from your laptop adds your network latency to every measurement. Running locust in the same cloud region is cleaner.
+
+
+**Thesis design**
+
+Phase 1 is a proxy with no concurrency design. Phase 2 adds containers, load balancing and gRPC. Phase 3 adds queues, async processing and sqlc. Same workload every time.
+Run two tests: the fixed baseline (50 users) and a ramp-to-limit (50, 100, 200 and up) to show capacity. Make the lock a flag so it can be removed where parallel sessions are supported.
+State hypotheses before each phase. Do 3 baseline runs per phase (median plus range), 1 to 2 for ramp-to-limit, and 1 to 2 for provider controls.
+AWS then Azure for cost and skills is acceptable if you state it as a limitation, not as a reason. Equalize vCPU and RAM, fix the region, keep Supabase and Vercel constant, and add a provider-only control. Put a setup table in the thesis. Check that load balancers and queues don't use up your free credits, and watch for burstable CPU credits.
