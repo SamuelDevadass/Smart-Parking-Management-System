@@ -1,13 +1,9 @@
 .env
 venv/
-# dont track images
-frame*.jpg
-# Block any folder starting with 202
-202*/
-# Block any specific image inside any 202 folder 
-202*/*.jpg
 .vscode/
 __pycache__/
+
+#Binaries
 backend/yolo26n.pt
 backend/yolo26n.onnx
 backend_go/main.exe
@@ -25,6 +21,7 @@ node_modules
 dist
 dist-ssr
 *.local
+
 ## Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -35,10 +32,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
 ARCHITECTURE.png
 #learnings.md
 ideas.txt
 image.png
+learnings/image-1.png
 learnings/image-*/*.png
 API_FLOW.png
 
