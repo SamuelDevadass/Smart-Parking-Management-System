@@ -1,92 +1,7 @@
--- +goose Up
+-- Table: public.has_parking_spot
 
--- +goose StatementBegin
+-- DROP TABLE IF EXISTS public.has_parking_spot;
 
--- EDITED SQL TABLE CREATION ORDER 
--- FIRST CREATE SEQUENCES, THEN CREATE OTHER TABLES BASED ON DEPENDENCIES AND REFERENCES
-
--- 1. Create Sequences First
-CREATE SEQUENCE IF NOT EXISTS public.organization_org_id_seq;
-CREATE SEQUENCE IF NOT EXISTS public.owns_centre_centre_id_seq;
-CREATE SEQUENCE IF NOT EXISTS public.watchman_supervises_watchman_id_seq;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 2. Organization
-CREATE TABLE IF NOT EXISTS public.organization
-(
-    org_id integer NOT NULL DEFAULT nextval('organization_org_id_seq'::regclass),
-    name text COLLATE pg_catalog."default" NOT NULL,
-    admin_name text COLLATE pg_catalog."default" NOT NULL,
-    admin_phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
-    admin_email character varying(30) COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT organization_pkey PRIMARY KEY (org_id)
-);
-ALTER TABLE IF EXISTS public.organization OWNER to postgres;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 3. Owner
-CREATE TABLE IF NOT EXISTS public.owner
-(
-    owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
-    name text COLLATE pg_catalog."default",
-    CONSTRAINT owner_pkey PRIMARY KEY (owner_id)
-);
-ALTER TABLE IF EXISTS public.owner OWNER to postgres;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 4. Owner Phone
-CREATE TABLE IF NOT EXISTS public.owner_phone
-(
-    owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
-    phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT owner_phone_pkey PRIMARY KEY (owner_id, phone),
-    CONSTRAINT fk_owner_id FOREIGN KEY (owner_id)
-        REFERENCES public.owner (owner_id) MATCH SIMPLE
-        ON UPDATE NO ACTION
-        ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.owner_phone OWNER to postgres;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 5. Owns Centre
-CREATE TABLE IF NOT EXISTS public.owns_centre
-(
-    org_id integer NOT NULL,
-    centre_id integer NOT NULL DEFAULT nextval('owns_centre_centre_id_seq'::regclass),
-    name text COLLATE pg_catalog."default" NOT NULL,
-    address text COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT owns_centre_pkey PRIMARY KEY (org_id, centre_id),
-    CONSTRAINT unique_centre_id UNIQUE (centre_id),
-    CONSTRAINT fk_org_id FOREIGN KEY (org_id)
-        REFERENCES public.organization (org_id) MATCH SIMPLE
-        ON UPDATE NO ACTION
-        ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.owns_centre OWNER to postgres;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 6. Has Wing Floor
-CREATE TABLE IF NOT EXISTS public.has_wing_floor
-(
-    centre_id integer NOT NULL,
-    wing text COLLATE pg_catalog."default" NOT NULL,
-    floor text COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT has_wing_floor_pkey PRIMARY KEY (centre_id, wing, floor),
-    CONSTRAINT fk_centre_id FOREIGN KEY (centre_id)
-        REFERENCES public.owns_centre (centre_id) MATCH SIMPLE
-        ON UPDATE NO ACTION
-        ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.has_wing_floor OWNER to postgres;
-
--------------------------------------------------------------------------------------------------------------------------------------------------
-
--- 7. Has Parking Spot
 CREATE TABLE IF NOT EXISTS public.has_parking_spot
 (
     centre_id integer NOT NULL,
@@ -100,12 +15,128 @@ CREATE TABLE IF NOT EXISTS public.has_parking_spot
         REFERENCES public.has_wing_floor (centre_id, wing, floor) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.has_parking_spot OWNER to postgres;
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.has_parking_spot
+    OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 8. Owns Vehicle
+-- Table: public.has_wing_floor
+
+-- DROP TABLE IF EXISTS public.has_wing_floor;
+
+CREATE TABLE IF NOT EXISTS public.has_wing_floor
+(
+    centre_id integer NOT NULL,
+    wing text COLLATE pg_catalog."default" NOT NULL,
+    floor text COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT has_wing_floor_pkey PRIMARY KEY (centre_id, wing, floor),
+    CONSTRAINT fk_centre_id FOREIGN KEY (centre_id)
+        REFERENCES public.owns_centre (centre_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.has_wing_floor
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Table: public.organization
+
+-- DROP TABLE IF EXISTS public.organization;
+
+CREATE TABLE IF NOT EXISTS public.organization
+(
+    org_id integer NOT NULL DEFAULT nextval('organization_org_id_seq'::regclass),
+    name text COLLATE pg_catalog."default" NOT NULL,
+    admin_name text COLLATE pg_catalog."default" NOT NULL,
+    admin_phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    admin_email character varying(30) COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT organization_pkey PRIMARY KEY (org_id)
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.organization
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Table: public.owner
+
+-- DROP TABLE IF EXISTS public.owner;
+
+CREATE TABLE IF NOT EXISTS public.owner
+(
+    owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
+    name text COLLATE pg_catalog."default",
+    CONSTRAINT owner_pkey PRIMARY KEY (owner_id)
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.owner
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Table: public.owner_phone
+
+-- DROP TABLE IF EXISTS public.owner_phone;
+
+CREATE TABLE IF NOT EXISTS public.owner_phone
+(
+    owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
+    phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT owner_phone_pkey PRIMARY KEY (owner_id, phone),
+    CONSTRAINT fk_owner_id FOREIGN KEY (owner_id)
+        REFERENCES public.owner (owner_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.owner_phone
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Table: public.owns_centre
+
+-- DROP TABLE IF EXISTS public.owns_centre;
+
+CREATE TABLE IF NOT EXISTS public.owns_centre
+(
+    org_id integer NOT NULL,
+    centre_id integer NOT NULL DEFAULT nextval('owns_centre_centre_id_seq'::regclass),
+    name text COLLATE pg_catalog."default" NOT NULL,
+    address text COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT owns_centre_pkey PRIMARY KEY (org_id, centre_id),
+    CONSTRAINT unique_centre_id UNIQUE (centre_id),
+    CONSTRAINT fk_org_id FOREIGN KEY (org_id)
+        REFERENCES public.organization (org_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.owns_centre
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Table: public.owns_vehicle
+
+-- DROP TABLE IF EXISTS public.owns_vehicle;
+
 CREATE TABLE IF NOT EXISTS public.owns_vehicle
 (
     owner_id character varying(30) COLLATE pg_catalog."default",
@@ -118,12 +149,19 @@ CREATE TABLE IF NOT EXISTS public.owns_vehicle
         REFERENCES public.owner (owner_id) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.owns_vehicle OWNER to postgres;
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.owns_vehicle
+    OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 9. Parking Log
+-- Table: public.parking_log
+
+-- DROP TABLE IF EXISTS public.parking_log;
+
 CREATE TABLE IF NOT EXISTS public.parking_log
 (
     entry_time timestamp without time zone NOT NULL,
@@ -136,12 +174,19 @@ CREATE TABLE IF NOT EXISTS public.parking_log
     duration interval,
     amount numeric(10,2),
     image_folder_path text COLLATE pg_catalog."default"
-);
-ALTER TABLE IF EXISTS public.parking_log OWNER to postgres;
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.parking_log
+    OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 10. Watchman Supervises
+-- Table: public.watchman_supervises
+
+-- DROP TABLE IF EXISTS public.watchman_supervises;
+
 CREATE TABLE IF NOT EXISTS public.watchman_supervises
 (
     watchman_id integer NOT NULL DEFAULT nextval('watchman_supervises_watchman_id_seq'::regclass),
@@ -155,11 +200,15 @@ CREATE TABLE IF NOT EXISTS public.watchman_supervises
         REFERENCES public.has_wing_floor (centre_id, wing, floor) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION
-);
-ALTER TABLE IF EXISTS public.watchman_supervises OWNER to postgres;
+)
 
--- +goose StatementEnd
+TABLESPACE pg_default;
 
--- +goose Down
--- +goose StatementBegin
--- +goose StatementEnd
+ALTER TABLE IF EXISTS public.watchman_supervises
+    OWNER to postgres;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
