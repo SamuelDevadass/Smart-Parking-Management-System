@@ -4,19 +4,19 @@ TO DO
 
 - [x] Learn locust and create simple test
 
-- [] Redeploy backend to railway and test connectivity
+- [x] Redeploy backend to railway and test connectivity
 
 - [x] Redeploy frontend and test connectivity
 
 - [x] Configure locust test and save metrics
 
-- [] Delete Railway service
+- [x] Delete Railway service
 
 - [] Learn sqlc connection pooling and change that
 
 - [] Learn sqlc.narg and add those
 
-- [] Learn goose and add it to current state
+- [x] Learn goose and add it to current state
 
 - [] Learn grpc 
 
