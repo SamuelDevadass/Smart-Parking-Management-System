@@ -12,9 +12,9 @@ TO DO
 
 - [x] Delete Railway service
 
-- [] Learn sqlc connection pooling and change that
+- [-] Learn sqlc connection pooling and change that --> Deferred to Phase 4
 
-- [] Learn sqlc.narg and add those
+- [-] Learn sqlc.narg and add those --> Deferred to Phase 4
 
 - [x] Learn goose and add it to current state
 
@@ -22,10 +22,9 @@ TO DO
 
 - [] Learn docker and nginx
 
-- [] Learn AWS: ALB, EC2, nginx
+- [-] Learn AWS: ALB, EC2, nginx --> Deferred to Phase 4
 
 - [] Every Session must clear the pixels in the frontend so a blank screen appears
 
 - [] Add basic CI/CD GitHub actions
 
-- [] sqlc generate

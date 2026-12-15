@@ -1,3 +1,11 @@
+# PGX
+- https://pkg.go.dev/github.com/jackc/pgx/v5
+- https://github.com/jackc/pgx
+
+# Huma
+- https://huma.rocks/tutorial/your-first-api/
+- https://pkg.go.dev/github.com/danielgtaylor/huma/v2
+
 # Locust
 - https://locust.io/
 - https://docs.locust.io/en/stable/installation.html
@@ -11,3 +19,8 @@
 # Goose
 
 - https://pkg.go.dev/github.com/pressly/goose/v3
+
+# Sqlc
+
+- https://docs.sqlc.dev/en/latest/
+- https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html
