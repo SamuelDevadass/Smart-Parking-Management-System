@@ -119,13 +119,6 @@ The local run passed because frames were fast and one user at a time never colli
 - Restart the Python service before each run. The bill and entries timeouts (1s and 3s) may show failures that are only slowness.
 
 
-**Thesis design**
-
-Phase 1 is a proxy with no concurrency design. Phase 2 adds containers, load balancing and gRPC. Phase 3 adds queues, async processing and sqlc. Same workload every time.
-Run two tests: the fixed baseline (50 users) and a ramp-to-limit (50, 100, 200 and up) to show capacity. Make the lock a flag so it can be removed where parallel sessions are supported.
-State hypotheses before each phase. Do 3 baseline runs per phase (median plus range), 1 to 2 for ramp-to-limit, and 1 to 2 for provider controls.
-AWS then Azure for cost and skills is acceptable if you state it as a limitation, not as a reason. Equalize vCPU and RAM, fix the region, keep Supabase and Vercel constant, and add a provider-only control. Put a setup table in the thesis. Check that load balancers and queues don't use up your free credits, and watch for burstable CPU credits.
-
 # GOOSE
 
 *"Goose is a database migration tool. Both a CLI and a library."*
