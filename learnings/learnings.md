@@ -65,7 +65,7 @@ In Go, maps are reference types. When you declare single_row := make(map[string]
 
 # SUPABASE BLOB STORAGE
 
-- due to lack of official documentation support for Go, using the S3 compatible version instead (supabase is s3 compliant automatically)
+- Due to lack of official documentation support for Go, using the S3 compatible version instead (supabase is s3 compliant automatically)
 
 - So get the S3 endpoint key, the access key and the seecret key
 install the aws sdk to use s3 functionality in go
