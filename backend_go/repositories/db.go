@@ -164,24 +164,47 @@ func GetVehicle(ctx context.Context, license_plate string) (
 // ----------------save-vehicle--------------------
 func SaveVehicle(ctx context.Context, vehicle *models.VehicleDetails, license_plate string) (
 	bool, error) {
-	_, err := DB.Exec(ctx, `INSERT INTO owner (owner_id, name) VALUES ($1, $2)
+
+	// 1. Begin Transaction
+	tx, err := DB.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// 2. Rollback
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// 3. Operations
+	_, err = tx.Exec(ctx, `INSERT INTO owner (owner_id, name) VALUES ($1, $2)
                         		ON CONFLICT (owner_id) DO NOTHING`, vehicle.OwnerID, vehicle.Name)
 	if err != nil {
+		log.Println("Error saving vehicle...\nError creating owner profile")
 		log.Println("Insert failed:\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `INSERT INTO owner_phone (owner_id, phone) VALUES ($1, $2)
+	_, err = tx.Exec(ctx, `INSERT INTO owner_phone (owner_id, phone) VALUES ($1, $2)
                         		ON CONFLICT (owner_id, phone) DO NOTHING`, vehicle.OwnerID, vehicle.Phone)
 	if err != nil {
-		log.Println("Insert failed:\n", err)
+		log.Println("Error saving vehicle...\nError saving owner phone")
+		log.Println("In	sert failed:\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `INSERT INTO owns_vehicle (owner_id, license_number, model, colour, type)
+	_, err = tx.Exec(ctx, `INSERT INTO owns_vehicle (owner_id, license_number, model, colour, type)
                         		VALUES ($1, $2, $3, $4, $5)
                         ON CONFLICT (license_number) DO NOTHING`, vehicle.OwnerID, license_plate, vehicle.Model, vehicle.Colour, vehicle.Type)
 	if err != nil {
+		log.Println("Error saving vehicle...\nError linking owner to vehicle")
 		log.Println("Insert failed:\n", err)
 		return false, err
+	}
+
+	// 4. Commit
+	err = tx.Commit(ctx)
+	if err != nil {
+		log.Println("Commit Error : ", err)
+		return false, nil
 	}
 	return true, nil
 }
