@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
@@ -41,11 +42,15 @@ func main() {
 	//connection_string := os.Getenv("DB_URL")
 	connection_string := os.Getenv("DB_URL_SUPABASE")
 	frontend_url := os.Getenv("FRONTEND_URL")
+	max_conn, err := strconv.Atoi(os.Getenv("DB_MAX_CONN"))
+	if err != nil {
+		log.Println("Invalid integer connection size ---", err)
+	}
 	log.Println("Environment Variables Configured successfully...")
 
 	//Initialize connection to DB
 	log.Println("Initializing DB ...")
-	repositories.Init_DB(context.Background(), connection_string)
+	repositories.Init_DB(context.Background(), connection_string, max_conn)
 
 	//Initialize S3 client
 	log.Println("Initializing S3 client...")

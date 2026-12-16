@@ -17,11 +17,23 @@ import (
 // Gloabl Pool Instance
 var DB *pgxpool.Pool
 
-func Init_DB(ctx context.Context, connection_string string) {
-	db, err := pgxpool.New(ctx, connection_string)
+func Init_DB(ctx context.Context, connection_string string, max_conn int) {
+	cfg, err := pgxpool.ParseConfig(connection_string)
+	if err != nil {
+		log.Fatalf("INVALID DB CONFIG %v", err)
+	}
+
+	cfg.MaxConns = int32(max_conn)
+	db, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		log.Fatalf("CANT CONNECT TO DB %v", err)
 	}
+
+	if err := db.Ping(ctx); err != nil {
+		db.Close()
+		log.Fatalf("DB PING FAILED %v", err)
+	}
+
 	DB = db
 	fmt.Println("CONNECTION POOL READY")
 }
