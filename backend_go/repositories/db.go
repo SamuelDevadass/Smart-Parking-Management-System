@@ -24,6 +24,7 @@ func Init_DB(ctx context.Context, connection_string string, max_conn int) {
 	}
 
 	cfg.MaxConns = int32(max_conn)
+	//cfg.MinConns = int32(max_conn)
 	db, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		log.Fatalf("CANT CONNECT TO DB %v", err)
