@@ -25,3 +25,9 @@
 
 - https://docs.sqlc.dev/en/latest/
 - https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html
+
+# Docker
+
+- https://docs.docker.com/learn/paths/
+- https://www.geeksforgeeks.org/devops/introduction-to-docker/
+- https://www.geeksforgeeks.org/devops/what-is-dockerfile-syntax/
