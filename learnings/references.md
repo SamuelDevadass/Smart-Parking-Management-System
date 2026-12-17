@@ -1,6 +1,7 @@
 # PGX
 - https://pkg.go.dev/github.com/jackc/pgx/v5
 - https://github.com/jackc/pgx
+- https://goldlapel.com/grounds/connection-pooling/pgxpool-tuning-high-concurrency
 
 # Huma
 - https://huma.rocks/tutorial/your-first-api/
