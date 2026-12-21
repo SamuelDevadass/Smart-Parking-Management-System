@@ -168,3 +168,27 @@ The local run passed because frames were fast and one user at a time never colli
 - *Note: Ensure the DDL has create if not exists and on conflict do nothing to preserve data before applying the migrations*
 
 - *Goose will not work on port 6543 for supabase pooling, use port 5432 ssl disabled*
+
+
+# GRPC
+
+- Developed by Google in 2016, gRPC is an innovative open-source framework that implements the Remote Procedure Call (RPC) protocol. 
+
+**Mapping fastapi to grpc architecture:**
+
+        - main.py               -->     server.py
+
+        - routers/*.py          -->     *Servicer classes
+
+        - app.include_router    -->     add_*Servicer_to_server(servicer, server)
+
+        - pydantic schemas      -->     *.proto → *_pb2.py / *_pb2_grpc.py
+
+        - services/*.py         -->     services/ *.py
+
+        - Middlewares           -->     Interceptors + constructor injection
+
+
+**Components of grpc server architecture**
+
+

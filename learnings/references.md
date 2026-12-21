@@ -28,6 +28,7 @@
 
 # Grpc
 
+- https://www.aubergine.co/insights/building-for-scale-enterprise-communication-the-strategic-advantage-of-grpc
 - https://grpc.io/
 - https://grpc.io/docs/languages/python/quickstart/
 
