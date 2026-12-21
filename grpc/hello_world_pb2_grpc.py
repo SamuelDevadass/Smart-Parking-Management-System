@@ -42,13 +42,13 @@ class HelloWorldStub:
 
 
 class HelloWorldServicer:
-    # """Missing associated documentation comment in .proto file."""
+    """Missing associated documentation comment in .proto file."""
 
-    # def Greeting(self, request, context):
-    #     """Missing associated documentation comment in .proto file."""
-    #     context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-    #     context.set_details('Method not implemented!')
-    #     raise NotImplementedError('Method not implemented!')
+    def Greeting(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
 
 def add_HelloWorldServicer_to_server(servicer, server):
