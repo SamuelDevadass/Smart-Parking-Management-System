@@ -26,6 +26,11 @@
 - https://docs.sqlc.dev/en/latest/
 - https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html
 
+# Grpc
+
+- https://grpc.io/
+- https://grpc.io/docs/languages/python/quickstart/
+
 # Docker
 
 - https://docs.docker.com/learn/paths/
