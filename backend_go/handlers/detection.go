@@ -59,6 +59,7 @@ func RegisterDetectionHandler(r chi.Router, api huma.API, python_url string) {
 		proxyDetectionRequest(w, req, python_url+"/api/detection/start", "")
 	})
 
+	//-------------------Process-Frame-----------------------------
 	r.Post("/api/detection/frame", func(w http.ResponseWriter, req *http.Request) {
 		proxyDetectionRequest(
 			w,

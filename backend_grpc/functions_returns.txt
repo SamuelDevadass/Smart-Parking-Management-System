@@ -1,0 +1,16 @@
+result = {"status": "idle", "license_plate": "", "folder_path": "",}
+services
+    Detection
+x        /api/detection/start()-> dict{"ok": True,  "status": "done", 
+                "license_plate": (text or "").strip() if detected else "", "folder_path": folder}}
+
+        /api/detection/process_detection_frame()-> dict{"ok": True}
+
+x        /api/detection/stop()-> dict{"ok": True,  {"status": "done", 
+                "license_plate": (text or "").strip() if detected else "", "folder_path": folder}}
+
+x        /api/detection/status-> dict{"status": "idle", "license_plate": "", "folder_path": "",}
+
+x        /api/detection/folder/{license_plate}-> string
+       
+            
