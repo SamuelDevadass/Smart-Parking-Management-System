@@ -192,3 +192,6 @@ The local run passed because frames were fast and one user at a time never colli
 **Components of grpc server architecture**
 
 
+- Every rpc in a service must take an input and output message even if those messages are empty
+
+
