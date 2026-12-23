@@ -19,47 +19,50 @@ service YOLO
 message StartDetectionRequest {}
 message StartDetectionResponse
 {
-    bool ok = 1;
+  bool ok = 1;
 }
 
 message StopDetectionRequest {}
 message StopDetectionResponse
 {
-    bool ok = 1;
+  bool ok = 1;
 }
 
 message DetectionStatusRequest {}
 message DetectionStatusResponse
 {
-    string status = 1;
-    string license_plate = 2;
-    string folder_path = 3;
+  string status = 1;
+  string license_plate = 2;
+  string folder_path = 3;
 }
 
 message ProcessFrameRequest
 {
-    bytes image = 1;
+  bytes image = 1;
 }
 
 message ProcessFrameResponse
 {
-    bool ok = 1;
+  bool ok = 1;
 }
 
 message DetectionFolderRequest
 {
     string licensePlate = 1;
-    string action_subfolder = 2;
-    string blob_folder = 3;
+  string action_subfolder = 2;
+  string blob_folder = 3;
 }
 
 message DetectionFolderResponse
 {
-    string direct_path = 1;
+  string direct_path = 1;
 }
 
-message VideoFrameRequest {}
-message VideoFrameResponse 
-{
-    
+message VideoFrameRequest {
+  double fps = 1;
+}
+
+message VideoFrameResponse {
+  bytes image = 1;
+  int64 timestamp_ms = 2;
 }
