@@ -29,6 +29,9 @@
 # Grpc
 
 - https://www.aubergine.co/insights/building-for-scale-enterprise-communication-the-strategic-advantage-of-grpc
+- https://shreyanshagarwal.hashnode.dev/introduction-to-grpc-in-python-a-hands-on-guide-to-modern-client-server-communication
+- https://dev.to/drminnaar/grpc-guide-25mo
+- https://realpython.com/python-microservices-grpc/
 - https://grpc.io/
 - https://grpc.io/docs/languages/python/quickstart/
 
