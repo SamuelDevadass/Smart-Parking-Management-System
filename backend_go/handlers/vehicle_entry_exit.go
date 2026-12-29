@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"api.com/models"
+	yolo_ocr_v1 "api.com/proto/yolo_ocr/v1"
 	"api.com/repositories"
 	"api.com/services"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -16,7 +17,7 @@ import (
 )
 
 func RegisterVehicleEntryExitHandler(api huma.API, s3_client *s3.Client,
-	bucket_name string, supabase_s3_url string, python_url string, detection_base_path string) {
+	bucket_name string, supabase_s3_url string, ocrClient yolo_ocr_v1.OcrClient, yoloClient yolo_ocr_v1.YOLOClient, detection_base_path string) {
 
 	//-------------------Get-Vehicle------------------------------
 	huma.Register(api, huma.Operation{
@@ -71,11 +72,11 @@ func RegisterVehicleEntryExitHandler(api huma.API, s3_client *s3.Client,
 	}, func(ctx context.Context, input *models.MarkEntryInput) (
 		*models.MarkEntryResonse, error) {
 		now := time.Now()
-		_, err := services.GetDetectionStatus(python_url)
+		_, err := services.GetDetectionStatus(ctx, ocrClient)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("Failed to fetch detection status")
 		}
-		input.Body.FolderPath, _ = services.GetFolderPath(python_url, input.Body.LicensePlate, "Entry", "")
+		input.Body.FolderPath, _ = services.GetFolderPath(ctx, ocrClient, input.Body.LicensePlate, "Entry", "")
 		/*Edit function and pass time*/
 		status_py, err_py := repositories.MarkEntry(ctx, input, now)
 		if err_py != nil || status_py != true {
@@ -168,7 +169,7 @@ func RegisterVehicleEntryExitHandler(api huma.API, s3_client *s3.Client,
 		if idx != 1 {
 			blob_folder = blob_folder[idx:]
 		}
-		_, _ = services.GetFolderPath(python_url, input.Body.LicensePlate, "Exit", blob_folder)
+		_, _ = services.GetFolderPath(ctx, ocrClient, input.Body.LicensePlate, "Exit", blob_folder)
 
 		return resp, nil
 	})

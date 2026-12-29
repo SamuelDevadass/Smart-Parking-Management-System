@@ -262,4 +262,54 @@ Install the go library using the command:
 
 *Note: Port number can be changed as per choice*
 
+**To link grpc server to Go for RPC**:
+
+i. Install protoc:
+
+Windows: 
+
+        winget install Google.Protobuf
+
+Linux/MacOs:
+
+ii. Install Go plugins:
+
+        go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+
+        go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+iii. Generate the proto files:
+
+Navigate to backend_grpc/directory containing proto file.
+
+Generate using the command: 
+
+        python -m grpc_tools.protoc -I. --python_out=./proto --pyi_out=./proto --grpc_python_out=./proto ./yolo_ocr.proto
+
+iv. Generate Go gRPC protobuf code: 
+
+Navigate to backend_go/ directory containing go.mod file.
+
+Generate using the command:
+
+        protoc -I="..\backend_grpc" --go_out=. --go_opt=module=api.com --go-grpc_out=. --go-grpc_opt=module=api.com yolo_ocr.proto
+
+v. Rebuild the Go backend
+
+Navigate to backend_go/ directory containing go.mod file.
+
+- Resolve dependencies:
+
+        go mod tidy
+
+- Rebuild:
+
+
+        go build -o main.exe .
+
+
+
+
+
+
 

@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"api.com/models"
+	yolo_ocr_v1 "api.com/proto/yolo_ocr/v1"
 	"api.com/services"
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/go-chi/chi/v5"
@@ -52,7 +53,7 @@ func proxyDetectionRequest(
 	w.WriteHeader(upstreamResp.StatusCode)
 	_, _ = io.Copy(w, upstreamResp.Body)
 }
-func RegisterDetectionHandler(r chi.Router, api huma.API, python_url string) {
+func RegisterDetectionHandler(r chi.Router, api huma.API, ocrClient yolo_ocr_v1.OcrClient) {
 
 	//-------------------Start-Detection-----------------------------
 	r.Post("/api/detection/start", func(w http.ResponseWriter, req *http.Request) {
@@ -76,7 +77,7 @@ func RegisterDetectionHandler(r chi.Router, api huma.API, python_url string) {
 		Path:        "/api/detection/status",
 	}, func(ctx context.Context, input *struct{}) (
 		*models.DetectionStatusResponse, error) {
-		status, err := services.GetDetectionStatus(python_url)
+		status, err := services.GetDetectionStatus(ctx, ocrClient)
 		if err != nil {
 			log.Println("Unable to reach OCR service:", err)
 			return nil, huma.Error500InternalServerError(

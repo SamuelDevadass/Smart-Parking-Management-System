@@ -3,12 +3,11 @@
 package services
 
 import (
-	"encoding/json"
-	"fmt"
+	"context"
 	"log"
-	"net/http"
-	"net/url"
-	"strings"
+
+	yolo_ocr_v1 "api.com/proto/yolo_ocr/v1"
+	//can also be called
 )
 
 // const pythonBaseURL = "http://localhost:8001"
@@ -23,7 +22,41 @@ type DetectionStatus struct {
 	FolderPath   string `json:"folder_path"`
 }
 
-func GetDetectionStatus(python_url string) (*DetectionStatus, error) {
+func GetDetectionStatus(ctx context.Context, client yolo_ocr_v1.OcrClient) (*DetectionStatus, error) {
+	log.Println("Calling Python detection service over grpc: ", &yolo_ocr_v1.DetectionStatusRequest{})
+	resp, err := client.DetectionStatus(ctx, &yolo_ocr_v1.DetectionStatusRequest{})
+	if err != nil {
+		return nil, err
+	}
+	status := &DetectionStatus{
+		Status:       resp.GetStatus(),
+		LicensePlate: resp.GetLicensePlate(),
+		FolderPath:   resp.GetFolderPath(),
+	}
+	log.Println("Python Response status: ", status)
+	return status, nil
+}
+
+func GetFolderPath(ctx context.Context, client yolo_ocr_v1.OcrClient,
+	licensePlate string, action_subfolder string, blob_folder string) (
+	string, error) {
+	log.Printf("Calling gRPC Ocr/DetectionFolder for plate=%q", licensePlate)
+
+	resp, err := client.DetectionFolder(ctx, &yolo_ocr_v1.DetectionFolderRequest{
+		LicensePlate:    licensePlate,
+		ActionSubfolder: action_subfolder,
+		BlobFolder:      blob_folder,
+	})
+	if err != nil {
+		return "", err
+	}
+
+	directPath := resp.GetDirectPath()
+	log.Printf("Storage folder path received: %s", directPath)
+	return directPath, nil
+}
+
+/*func GetDetectionStatus(python_url string) (*DetectionStatus, error) {
 	url := python_url + "/api/detection/status"
 	log.Println("Calling Python detection service:", url)
 	resp, err := http.Get(url)
@@ -72,7 +105,7 @@ func GetFolderPath(pythonURL string, licensePlate string,
 
 	log.Printf("Storage folder path received: %s", result)
 	return result, nil
-}
+}*/
 
 /*
 func CreateFolderPath(ctx context.Context, license_plate string, folder_path string,
