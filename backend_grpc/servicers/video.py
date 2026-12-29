@@ -9,8 +9,8 @@ import grpc
 if str(PROTO_DIR) not in sys.path:
     sys.path.insert(0, str(PROTO_DIR))"""
 
-from proto import yolo_ocr_pb2 as pb2
-from proto import yolo_ocr_pb2_grpc as pb2_grpc
+import yolo_ocr_pb2 as pb2
+import yolo_ocr_pb2_grpc as pb2_grpc
 from services import detection
 
 

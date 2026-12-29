@@ -13,7 +13,10 @@ service Ocr
 
 service YOLO
 {
-    rpc VideoFrame(VideoFrameRequest) returns (VideoFrameResponse);
+    //Unary-Unary frames
+    //rpc VideoFrame(VideoFrameRequest) returns (VideoFrameResponse);
+    //Live annotated frames
+    rpc VideoFrame(VideoFrameRequest) returns (stream VideoFrameResponse);
 }
 
 message StartDetectionRequest {}

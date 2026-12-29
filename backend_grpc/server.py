@@ -1,19 +1,16 @@
 from concurrent import futures
 import grpc
-#from servicers import video, detection
-
 #from concurrent import futures
 from pathlib import Path
 import signal
 import sys
 import time
-#import grpc
 
-"""PROTO_DIR = Path(__file__).resolve().parent / "proto"
+PROTO_DIR = Path(__file__).resolve().parent / "proto"
 if str(PROTO_DIR) not in sys.path:
-    sys.path.insert(0, str(PROTO_DIR))"""
+    sys.path.insert(0, str(PROTO_DIR))
 
-from proto import yolo_ocr_pb2_grpc as pb2_grpc
+import yolo_ocr_pb2_grpc as pb2_grpc
 from servicers.detection import OcrServicer
 from servicers.video import VideoServicer
 

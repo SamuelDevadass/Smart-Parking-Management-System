@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from proto import yolo_ocr_pb2 as yolo__ocr__pb2
+import yolo_ocr_pb2 as yolo__ocr__pb2
 
 GRPC_GENERATED_VERSION = '1.86.1'
 GRPC_VERSION = grpc.__version__
@@ -278,7 +278,7 @@ class YOLOStub:
         Args:
             channel: A grpc.Channel.
         """
-        self.VideoFrame = channel.unary_unary(
+        self.VideoFrame = channel.unary_stream(
                 '/yolo_ocr.v1.YOLO/VideoFrame',
                 request_serializer=yolo__ocr__pb2.VideoFrameRequest.SerializeToString,
                 response_deserializer=yolo__ocr__pb2.VideoFrameResponse.FromString,
@@ -289,7 +289,10 @@ class YOLOServicer:
     """Missing associated documentation comment in .proto file."""
 
     def VideoFrame(self, request, context):
-        """Missing associated documentation comment in .proto file."""
+        """Unary-Unary frames
+        rpc VideoFrame(VideoFrameRequest) returns (VideoFrameResponse);
+        Live annotated frames
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -297,7 +300,7 @@ class YOLOServicer:
 
 def add_YOLOServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'VideoFrame': grpc.unary_unary_rpc_method_handler(
+            'VideoFrame': grpc.unary_stream_rpc_method_handler(
                     servicer.VideoFrame,
                     request_deserializer=yolo__ocr__pb2.VideoFrameRequest.FromString,
                     response_serializer=yolo__ocr__pb2.VideoFrameResponse.SerializeToString,
@@ -324,7 +327,7 @@ class YOLO:
             wait_for_ready=None,
             timeout=None,
             metadata=None):
-        return grpc.experimental.unary_unary(
+        return grpc.experimental.unary_stream(
             request,
             target,
             '/yolo_ocr.v1.YOLO/VideoFrame',
