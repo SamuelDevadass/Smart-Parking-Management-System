@@ -3,9 +3,7 @@
 import grpc
 import warnings
 
-#from proto import yolo_ocr_pb2 as yolo__ocr__pb2
-
-import yolo_ocr_pb2 as yolo__ocr__pb2
+from proto import yolo_ocr_pb2 as yolo__ocr__pb2
 
 GRPC_GENERATED_VERSION = '1.86.1'
 GRPC_VERSION = grpc.__version__

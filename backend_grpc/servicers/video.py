@@ -5,12 +5,12 @@ import sys
 import time
 import grpc
 
-PROTO_DIR = Path(__file__).resolve().parents[1] / "proto"
+"""PROTO_DIR = Path(__file__).resolve().parents[1] / "proto"
 if str(PROTO_DIR) not in sys.path:
-    sys.path.insert(0, str(PROTO_DIR))
+    sys.path.insert(0, str(PROTO_DIR))"""
 
-import yolo_ocr_pb2 as pb2
-import yolo_ocr_pb2_grpc as pb2_grpc
+from proto import yolo_ocr_pb2 as pb2
+from proto import yolo_ocr_pb2_grpc as pb2_grpc
 from services import detection
 
 
