@@ -17,7 +17,7 @@ import (
 )
 
 func RegisterVehicleEntryExitHandler(api huma.API, s3_client *s3.Client,
-	bucket_name string, supabase_s3_url string, ocrClient yolo_ocr_v1.OcrClient, yoloClient yolo_ocr_v1.YOLOClient, detection_base_path string) {
+	bucket_name string, supabase_s3_url string, ocrClient yolo_ocr_v1.OcrClient, detection_base_path string) {
 
 	//-------------------Get-Vehicle------------------------------
 	huma.Register(api, huma.Operation{

@@ -16,7 +16,7 @@ import (
 )
 
 // const pythonBaseURL = "http://localhost:8001"
-func proxyDetectionRequest(
+/*func proxyDetectionRequest(
 	w http.ResponseWriter,
 	req *http.Request,
 	targetURL string,
@@ -52,22 +52,44 @@ func proxyDetectionRequest(
 
 	w.WriteHeader(upstreamResp.StatusCode)
 	_, _ = io.Copy(w, upstreamResp.Body)
-}
-func RegisterDetectionHandler(r chi.Router, api huma.API, ocrClient yolo_ocr_v1.OcrClient) {
+}*/
+func RegisterDetectionHandler(r chi.Router, api huma.API, ocrClient yolo_ocr_v1.OcrClient, yoloClient yolo_ocr_v1.YOLOClient) {
 
 	//-------------------Start-Detection-----------------------------
 	r.Post("/api/detection/start", func(w http.ResponseWriter, req *http.Request) {
-		proxyDetectionRequest(w, req, python_url+"/api/detection/start", "")
+		defer req.Body.Close()
+
+		resp, err := ocrClient.StartDetection(req.Context(), &yolo_ocr_v1.StartDetectionRequest{})
+		if err != nil {
+			log.Println("Failed to start detection...\nError: ", err)
+			http.Error(w, "Failed to start detection", http.StatusBadGateway)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"ok": resp.GetOk()})
+
 	})
 
 	//-------------------Process-Frame-----------------------------
 	r.Post("/api/detection/frame", func(w http.ResponseWriter, req *http.Request) {
-		proxyDetectionRequest(
-			w,
-			req,
-			python_url+"/api/detection/frame",
-			"image/jpeg",
-		)
+		defer req.Body.Close()
+
+		frameBytes, err := io.ReadAll(req.Body)
+		if err != nil {
+			log.Println("Failed to read frame body...\nError: ", err)
+			http.Error(w, "Failed to read frame body", http.StatusBadGateway)
+			return
+		}
+
+		resp, err := ocrClient.ProcessFrame(req.Context(), &yolo_ocr_v1.ProcessFrameRequest{Image: frameBytes})
+		if err != nil {
+			log.Println("Failed to process frame...\nError: ", err)
+			http.Error(w, "Failed to process frame", http.StatusBadGateway)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"ok": resp.GetOk()})
+
 	})
 
 	//-------------------Detection-Status-----------------------------
@@ -97,41 +119,14 @@ func RegisterDetectionHandler(r chi.Router, api huma.API, ocrClient yolo_ocr_v1.
 		Method:      http.MethodPost,
 		Path:        "/api/detection/stop",
 	}, func(ctx context.Context, input *struct{}) (*models.StopDetectionResponse, error) {
-		req, err := http.NewRequestWithContext(
-			ctx,
-			http.MethodPost,
-			python_url+"/api/detection/stop",
-			nil,
-		)
+
+		resp, err := ocrClient.StopDetection(ctx, &yolo_ocr_v1.StopDetectionRequest{})
 		if err != nil {
-			return nil, huma.Error500InternalServerError(
-				"Failed to create stop request",
-			)
+			log.Println("Failed to stop detection...\nError: ", err)
+			return nil, huma.Error502BadGateway("Failed to stop detection")
 		}
-
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			return nil, huma.Error502BadGateway("Failed to reach OCR service")
-		}
-		defer resp.Body.Close()
-
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			return nil, huma.Error500InternalServerError(
-				fmt.Sprintf("OCR service returned HTTP %d", resp.StatusCode),
-			)
-		}
-
-		var pyResp struct {
-			Ok bool `json:"ok"`
-		}
-		if err := json.NewDecoder(resp.Body).Decode(&pyResp); err != nil {
-			return nil, huma.Error500InternalServerError(
-				"Invalid response from OCR service",
-			)
-		}
-
 		response := &models.StopDetectionResponse{}
-		response.Body.Ok = pyResp.Ok
+		response.Body.Ok = resp.GetOk()
 		return response, nil
 	})
 }

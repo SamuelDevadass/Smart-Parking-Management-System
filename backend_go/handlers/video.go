@@ -1,32 +1,49 @@
 package handlers
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+
+	yolo_ocr_v1 "api.com/proto/yolo_ocr/v1"
 )
 
 // RegisterVideoHandler registers the raw video stream proxy route on Chi
-func RegisterVideoHandler(r chi.Router, python_url string) {
-	r.Get("/api/video", func(w http.ResponseWriter, r *http.Request) {
-		// 1. Connect to FastAPI's video stream
-		resp, err := http.Get(python_url + "/api/video")
+func RegisterVideoHandler(r chi.Router, yoloClient yolo_ocr_v1.YOLOClient) {
+	r.Get("/api/video", func(w http.ResponseWriter, req *http.Request) {
+		stream, err := yoloClient.VideoFrame(req.Context(), &yolo_ocr_v1.VideoFrameRequest{})
 		if err != nil {
-			http.Error(w, "Failed to connect to OCR video stream", http.StatusInternalServerError)
+			http.Error(w, "Failed to connect to video stream", http.StatusBadGateway)
 			return
 		}
-		defer resp.Body.Close()
 
-		// 2. Forward streaming headers (multipart/x-mixed-replace)
-		for key, values := range resp.Header {
-			for _, value := range values {
-				w.Header().Add(key, value)
+		boundary := "frame"
+		w.Header().Set("Content-Type", "multipart/x-mixed-replace; boundary="+boundary)
+		w.Header().Set("Cache-Control", "no-cache")
+		w.WriteHeader(http.StatusOK)
+
+		flusher, _ := w.(http.Flusher)
+
+		for {
+			chunk, err := stream.Recv()
+			if err == io.EOF {
+				return
+			}
+			if err != nil {
+				return
+			}
+
+			// Write one MJPEG part per frame from the gRPC stream.
+			_, _ = fmt.Fprintf(w, "--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n",
+				boundary, len(chunk.GetImage()))
+			_, _ = w.Write(chunk.GetImage())
+			_, _ = w.Write([]byte("\r\n"))
+
+			if flusher != nil {
+				flusher.Flush()
 			}
 		}
-		w.WriteHeader(resp.StatusCode)
-
-		// 3. Pipe the frame bytes straight to the client
-		_, _ = io.Copy(w, resp.Body)
 	})
 }
