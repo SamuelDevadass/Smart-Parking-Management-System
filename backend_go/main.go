@@ -102,8 +102,8 @@ func main() {
 	handlers.RegisterVideoHandler(r, python_url)
 
 	// 5. LISTEN AND SERVE
-	log.Printf("Server running on http://%s", backend_url)
-	log.Printf("OpenAPI UI available at http://%s/docs", backend_url)
+	log.Printf("Server running on %s", backend_url)
+	log.Printf("OpenAPI UI available at %s/docs", backend_url)
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8000"

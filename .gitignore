@@ -1,15 +1,12 @@
 .env
 venv/
-# dont track images
-frame*.jpg
-# Block any folder starting with 202
-202*/
-# Block any specific image inside any 202 folder 
-202*/*.jpg
 .vscode/
 __pycache__/
+
+#Binaries
 backend/yolo26n.pt
 backend/yolo26n.onnx
+backend_go/main.exe
 
 # React ignores
 ## Logs
@@ -24,6 +21,7 @@ node_modules
 dist
 dist-ssr
 *.local
+
 ## Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -34,17 +32,26 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
 ARCHITECTURE.png
-learnings.md
+#learnings.md
 ideas.txt
 image.png
-image-*/*.png
+learnings/image-1.png
+learnings/image-2.png
+learnings/image-*/*.png
+API_FLOW.png
 
 backend/capture_log/
 backend_go/capture_log/
 z_learn_db/
 z_learn_greetings/
 z_learn_hello/
+backend_go/sqlc-tutorial/
 
 ideas.txt
+
+phase4_checklist.md
+
+thesis_design.md
 
