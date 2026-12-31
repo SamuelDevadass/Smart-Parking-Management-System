@@ -2,17 +2,12 @@
 
 -- +goose StatementBegin
 
--- EDITED SQL TABLE CREATION ORDER 
--- FIRST CREATE SEQUENCES, THEN CREATE OTHER TABLES BASED ON DEPENDENCIES AND REFERENCES
-
--- 1. Create Sequences First
 CREATE SEQUENCE IF NOT EXISTS public.organization_org_id_seq;
 CREATE SEQUENCE IF NOT EXISTS public.owns_centre_centre_id_seq;
 CREATE SEQUENCE IF NOT EXISTS public.watchman_supervises_watchman_id_seq;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 2. Organization
 CREATE TABLE IF NOT EXISTS public.organization
 (
     org_id integer NOT NULL DEFAULT nextval('organization_org_id_seq'::regclass),
@@ -26,7 +21,6 @@ ALTER TABLE IF EXISTS public.organization OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 3. Owner
 CREATE TABLE IF NOT EXISTS public.owner
 (
     owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
@@ -37,7 +31,6 @@ ALTER TABLE IF EXISTS public.owner OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 4. Owner Phone
 CREATE TABLE IF NOT EXISTS public.owner_phone
 (
     owner_id character varying(30) COLLATE pg_catalog."default" NOT NULL,
@@ -52,7 +45,6 @@ ALTER TABLE IF EXISTS public.owner_phone OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 5. Owns Centre
 CREATE TABLE IF NOT EXISTS public.owns_centre
 (
     org_id integer NOT NULL,
@@ -70,7 +62,6 @@ ALTER TABLE IF EXISTS public.owns_centre OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 6. Has Wing Floor
 CREATE TABLE IF NOT EXISTS public.has_wing_floor
 (
     centre_id integer NOT NULL,
@@ -86,7 +77,6 @@ ALTER TABLE IF EXISTS public.has_wing_floor OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 7. Has Parking Spot
 CREATE TABLE IF NOT EXISTS public.has_parking_spot
 (
     centre_id integer NOT NULL,
@@ -105,7 +95,6 @@ ALTER TABLE IF EXISTS public.has_parking_spot OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 8. Owns Vehicle
 CREATE TABLE IF NOT EXISTS public.owns_vehicle
 (
     owner_id character varying(30) COLLATE pg_catalog."default",
@@ -123,7 +112,6 @@ ALTER TABLE IF EXISTS public.owns_vehicle OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 9. Parking Log
 CREATE TABLE IF NOT EXISTS public.parking_log
 (
     entry_time timestamp without time zone NOT NULL,
@@ -141,7 +129,6 @@ ALTER TABLE IF EXISTS public.parking_log OWNER to postgres;
 
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
--- 10. Watchman Supervises
 CREATE TABLE IF NOT EXISTS public.watchman_supervises
 (
     watchman_id integer NOT NULL DEFAULT nextval('watchman_supervises_watchman_id_seq'::regclass),

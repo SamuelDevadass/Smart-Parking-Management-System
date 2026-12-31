@@ -17,11 +17,24 @@ import (
 // Gloabl Pool Instance
 var DB *pgxpool.Pool
 
-func Init_DB(ctx context.Context, connection_string string) {
-	db, err := pgxpool.New(ctx, connection_string)
+func Init_DB(ctx context.Context, connection_string string, max_conn int) {
+	cfg, err := pgxpool.ParseConfig(connection_string)
+	if err != nil {
+		log.Fatalf("INVALID DB CONFIG %v", err)
+	}
+
+	cfg.MaxConns = int32(max_conn)
+	//cfg.MinConns = int32(max_conn)
+	db, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		log.Fatalf("CANT CONNECT TO DB %v", err)
 	}
+
+	if err := db.Ping(ctx); err != nil {
+		db.Close()
+		log.Fatalf("DB PING FAILED %v", err)
+	}
+
 	DB = db
 	fmt.Println("CONNECTION POOL READY")
 }
@@ -164,23 +177,46 @@ func GetVehicle(ctx context.Context, license_plate string) (
 // ----------------save-vehicle--------------------
 func SaveVehicle(ctx context.Context, vehicle *models.VehicleDetails, license_plate string) (
 	bool, error) {
-	_, err := DB.Exec(ctx, `INSERT INTO owner (owner_id, name) VALUES ($1, $2)
+
+	// 1. Begin Transaction
+	tx, err := DB.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// 2. Rollback
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// 3. Operations
+	_, err = tx.Exec(ctx, `INSERT INTO owner (owner_id, name) VALUES ($1, $2)
                         		ON CONFLICT (owner_id) DO NOTHING`, vehicle.OwnerID, vehicle.Name)
 	if err != nil {
+		log.Println("Error saving vehicle...\nError creating owner profile")
 		log.Println("Insert failed:\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `INSERT INTO owner_phone (owner_id, phone) VALUES ($1, $2)
+	_, err = tx.Exec(ctx, `INSERT INTO owner_phone (owner_id, phone) VALUES ($1, $2)
                         		ON CONFLICT (owner_id, phone) DO NOTHING`, vehicle.OwnerID, vehicle.Phone)
 	if err != nil {
-		log.Println("Insert failed:\n", err)
+		log.Println("Error saving vehicle...\nError saving owner phone")
+		log.Println("In	sert failed:\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `INSERT INTO owns_vehicle (owner_id, license_number, model, colour, type)
+	_, err = tx.Exec(ctx, `INSERT INTO owns_vehicle (owner_id, license_number, model, colour, type)
                         		VALUES ($1, $2, $3, $4, $5)
                         ON CONFLICT (license_number) DO NOTHING`, vehicle.OwnerID, license_plate, vehicle.Model, vehicle.Colour, vehicle.Type)
 	if err != nil {
+		log.Println("Error saving vehicle...\nError linking owner to vehicle")
 		log.Println("Insert failed:\n", err)
+		return false, err
+	}
+
+	// 4. Commit
+	err = tx.Commit(ctx)
+	if err != nil {
+		log.Println("Commit Error : ", err)
 		return false, err
 	}
 	return true, nil
@@ -189,19 +225,41 @@ func SaveVehicle(ctx context.Context, vehicle *models.VehicleDetails, license_pl
 // ----------------mark-entry--------------------
 func MarkEntry(ctx context.Context, input *models.MarkEntryInput, entry_time time.Time) (
 	bool, error) {
-	_, err := DB.Exec(ctx, `INSERT INTO parking_log 
+
+	// 1. Begin Transaction
+	tx, err := DB.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// 2. Rollback
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// 3. Operations
+	_, err = tx.Exec(ctx, `INSERT INTO parking_log 
 							(entry_time,license_number, centre_id, 
                      		wing, floor, spot_number, image_folder_path)
                     		VALUES ($1,$2,$3,$4,$5,$6,$7)`, entry_time, input.Body.LicensePlate, input.Body.CentreID, input.Body.Wing, input.Body.Floor, input.Body.SpotNumber, input.Body.FolderPath)
 	if err != nil {
+		log.Println("Error marking entry ...\nError creating entry log")
 		log.Println("Insert failed:\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `UPDATE has_parking_spot SET availability = False
+	_, err = tx.Exec(ctx, `UPDATE has_parking_spot SET availability = False
                         	WHERE centre_id = $1 AND wing = $2 AND floor = $3 AND spot_number = $4`,
 		input.Body.CentreID, input.Body.Wing, input.Body.Floor, input.Body.SpotNumber)
 	if err != nil {
+		log.Println("Error marking entry ...\nError updating spot availability")
 		log.Println("Update failed:\n", err)
+		return false, err
+	}
+
+	// 4. Commit
+	err = tx.Commit(ctx)
+	if err != nil {
+		log.Println("Commit Error : ", err)
 		return false, err
 	}
 	return true, nil
@@ -268,19 +326,41 @@ func GetvehicleType(ctx context.Context, license_plate string) (
 
 func RecordExit(ctx context.Context, details *models.RecordExitDetails) (
 	bool, error) {
-	_, err := DB.Exec(ctx, `UPDATE parking_log SET exit_time = $1,
+
+	// 1. Begin Transaction
+	tx, err := DB.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// 2. Rollback
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// 3. Operations
+	_, err = tx.Exec(ctx, `UPDATE parking_log SET exit_time = $1,
 		    				duration = $2::interval, amount = $3 WHERE entry_time = $4
 		  					AND exit_time IS NULL`,
 		details.ExitTime, details.Duration, details.Amount, details.EntryTime)
 	if err != nil {
+		log.Println("Error marking exit ...")
 		log.Println("Error updating exit records\n", err)
 		return false, err
 	}
-	_, err = DB.Exec(ctx, `UPDATE has_parking_spot SET availability = True
+	_, err = tx.Exec(ctx, `UPDATE has_parking_spot SET availability = True
 							WHERE centre_id = $1 AND wing = $2 AND floor = $3 AND spot_number = $4`,
 		details.CentreID, details.Wing, details.Floor, details.SpotNumber)
 	if err != nil {
+		log.Println("Error marking exit ...")
 		log.Println("Error updating spot availability records\n", err)
+		return false, err
+	}
+
+	// 4. Commit
+	err = tx.Commit(ctx)
+	if err != nil {
+		log.Println("Commit Error : ", err)
 		return false, err
 	}
 	return true, nil

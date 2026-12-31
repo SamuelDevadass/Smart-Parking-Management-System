@@ -37,9 +37,10 @@ ARCHITECTURE.png
 #learnings.md
 ideas.txt
 image.png
-learnings/image-1.png
-learnings/image-2.png
-learnings/image-*/*.png
+image-1.png
+image-2.png
+
+
 API_FLOW.png
 
 backend/capture_log/
@@ -50,8 +51,4 @@ z_learn_hello/
 backend_go/sqlc-tutorial/
 
 ideas.txt
-
-phase4_checklist.md
-
-thesis_design.md
 

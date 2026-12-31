@@ -1,6 +1,7 @@
 # PGX
 - https://pkg.go.dev/github.com/jackc/pgx/v5
 - https://github.com/jackc/pgx
+- https://goldlapel.com/grounds/connection-pooling/pgxpool-tuning-high-concurrency
 
 # Huma
 - https://huma.rocks/tutorial/your-first-api/
@@ -24,3 +25,9 @@
 
 - https://docs.sqlc.dev/en/latest/
 - https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html
+
+# Docker
+
+- https://docs.docker.com/learn/paths/
+- https://www.geeksforgeeks.org/devops/introduction-to-docker/
+- https://www.geeksforgeeks.org/devops/what-is-dockerfile-syntax/
